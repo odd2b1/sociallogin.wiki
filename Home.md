@@ -1,31 +1,97 @@
-Welcome to the # sociallogin wiki!
-I created this to make facebook login easy on c# websites. I have tried this on webforms. You get user details like Id, Email, Name, First Name, Last Name ,Gender, Birthday with just very lines. <br>
-Steps- <br>
-Step 1) Please add Facebook secret, Redirect URI, Client/app Id, scope to the web config.
-<br> Add keys "fbsecret" for secret, "fbscope" for scope. Keep scope as "public_profile,email" as it only fetches these details, "fbredirecturi" for redirect URl, "fbappid" for client/app ID
-![Web config](https://github.com/odd2b1/sociallogin/blob/main/images/1.png)
-<br>
-Step2) Add facebook login button on page.
-![Login Button](https://github.com/odd2b1/sociallogin/blob/main/images/2.png)
-<br>
-Step 3) Onclick it should Redirect to facebookauth.loginpopup(). Don't Forget to add reference (using sociallogin)
-![](https://github.com/odd2b1/sociallogin/blob/main/images/3.png)
-Step 4) Add the redirect page and check if querystring code exists, If exists then proceed to get the user details. 
-<br>
-Call the function facebookauth.verifyauth(code) and save it to variable. Now check if the result is success or error;
-If success fetch the details(show or add the details to db as per your requirements) or if error call variable.showerror.error.message. 
-![](https://github.com/odd2b1/sociallogin/blob/main/images/4.png)
-Step 5) Examples PICS
-![](https://github.com/odd2b1/sociallogin/blob/main/images/5.png)
+# Sociallogin
 
-Step 6) 
-![](https://github.com/odd2b1/sociallogin/blob/main/images/6.png)
+Use sociallogin to integrate facebook to your web forms projects.
 
-Step 7) 
-![](https://github.com/odd2b1/sociallogin/blob/main/images/7.png)
+## Config File
+Add the following Keys in web config file.
+```
+<appSettings>
+    //For Facebook
+    <add key="fbsecret" value="Facebook Secret Key" />
+    <add key="fbscope" value="public_profile,email" />
+    <add key="fbredirecturi" value="Your Redirect URL" />
+    <add key="fbappid" value="Facebook Client ID/App Id" />
+    //For Google
+    <add key="googlesecret" value="Google Secret Key" />
+    <add key="googleredirecturi" value="Google Redirect URL" />
+    <add key="googleclientid" value="Google Client Id" />
+</appSettings>
 
-Step 8) 
-![](https://github.com/odd2b1/sociallogin/blob/main/images/8.png)
+````
+### Add a Login Button.
 
-Step 9) 
-![](https://github.com/odd2b1/sociallogin/blob/main/images/9.png)
+
+````
+<asp:LinkButton ID="fbbtn" runat="server" Text="FB Login" onClick="Clickfb">
+</asp:LinkButton>
+
+<asp:LinkButton ID="googlebtn" runat="server" Text="Google Login" onClick="Clickgoogle">
+</asp:LinkButton>
+
+````
+
+Redirect Page to Login
+```
+//for Facebook
+Response.Redirect(facebookauth.loginpopup());
+//For Google
+Response.Redirect(googleauth.loginpopup());
+```
+
+### Redirect Page
+On Redirect Page
+```
+//For Facebook
+protected void Page_Load(object sender, EventArgs e)
+        {
+            if(Request.QueryString["code"] != null)
+            {
+                var result = facebookauth.verifyauth(Request.QueryString["code"]);
+                if(result.issucces)
+                {
+                   // result.id,
+                   // result.email, 
+                   //result.name, 
+                   //result.first_name,
+                   //result.last_name, 
+                   //result.gender, 
+                   //result.birthday
+                }
+                else
+                {
+                    // result.error.message;
+                    // result.error.code;
+                    // result.error.fbtrace_id;
+                }
+            }
+        }
+
+//For Google
+protected void Page_Load(object sender, EventArgs e)
+        {
+            if(Request.QueryString["code"] != null)
+            {
+                var result = googleauth.verifyauth(Request.QueryString["code"].ToString());
+                if(result.issuccess)
+                {
+                    //result.id;
+                    //result.email;
+                    //result.name;
+                    //result.given_name;
+                    //result.family_name;
+                    //result.picture;
+                }
+                else
+                {
+                    //result.error.error;
+                    //result.error.error_description;
+                }
+            }
+        }
+
+
+```
+
+
+## License
+[Github Demo](https://github.com/odd2b1/sociallogin)
